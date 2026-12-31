@@ -1,0 +1,62 @@
+import 'phone.dart';
+
+void main() => stories('shared', () {
+  story('two people use one phone: each sees only their own work, and what waited is still sent', (w) async {
+    final phone = await w.signedIn('maya', as: 'shared');
+    await w.see('Chiller 2 trips on high pressure');
+    phone.line.cut = true;
+    await w.tap('Lobby door does not latch');
+    await w.tap('Start');
+    await w.until(() => phone.job('Lobby door').running, 'the timer');
+    await w.home();
+    await w.tap('Profile');
+    await w.tap('Somebody else uses this phone');
+    await w.see('One thing is not sent yet');
+    await w.tap('Close my work');
+    await w.see('Who is using this phone?');
+    phone.line.cut = false;
+    await w.tap('Someone else');
+    await w.signIn('femi');
+    await w.firstDay();
+    await w.until(() => phone.b.me.name == 'Femi Adeyemi' && phone.b.loaded, 'Femi');
+    expect(phone.b.acts, isEmpty);
+    expect(phone.b.jobs.where((j) => j.running && str(j.timer['by']) == phone.b.me.id), isEmpty);
+    await w.tap('Profile');
+    await w.tap('Somebody else uses this phone');
+    await w.tap('Close my work');
+    await w.tap('Maya Torres');
+    await w.type('Password', word);
+    await w.tap('Sign in');
+    await w.until(() => phone.box!.read(door).desk != null && phone.b.me.name == 'Maya Torres', 'Maya');
+    await w.fresh();
+    await w.until(() => phone.b.acts.isEmpty, 'what waited to be sent');
+    expect(phone.job('Lobby door').running, true);
+  });
+
+  story('signing out takes the work off the phone, and warns when something is not sent yet', (w) async {
+    final p = await w.signedIn('lena');
+    p.line.cut = true;
+    await w.tap('Assets');
+    await w.tap('Maintenance');
+    await w.tap('Ticket');
+    await w.type('What is wrong', 'The tap in the café drips.');
+    await w.tap('Next');
+    await w.tap('Send the ticket');
+    if (w.sees('Is it this one?')) await w.tap('No, send mine too');
+    await w.see('Your ticket is saved');
+    await w.home();
+    await w.tap('Profile');
+    await w.tap('This phone');
+    await w.tap('Sign out');
+    await w.see('If you sign out now, they are lost');
+    await w.tap('Stay signed in');
+    p.line.cut = false;
+    await w.fresh();
+    await w.tap('Sign out');
+    await w.see('Your jobs are removed from this phone. They stay in Hoistra.');
+    await w.tap('Sign out');
+    await w.see('Sign in to Hoistra');
+    expect(p.safe.m.keys.where((k) => k.startsWith('key:') || k.startsWith('tok:')), isEmpty);
+    expect(p.left, isEmpty, reason: 'nothing of the person is left in the folder');
+  });
+});

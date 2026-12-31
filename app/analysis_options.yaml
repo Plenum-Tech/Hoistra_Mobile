@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - lib/core/db.g.dart
+    - build/**
+    - android/**
+linter:
+  rules:
+    # Short names on purpose: Page_, Badge_ and others stand beside Flutter's own of the same name.
+    camel_case_types: false
+    constant_identifier_names: false
+    non_constant_identifier_names: false
+    curly_braces_in_flow_control_structures: false
+    unawaited_futures: true

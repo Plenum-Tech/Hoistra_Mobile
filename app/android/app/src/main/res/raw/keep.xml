@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Named only in Dart code (lib/screens/local.dart). Without this line the release build throws it away and no alert can be shown. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/ic_note"/>

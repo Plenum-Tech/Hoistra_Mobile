@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only the practice app may talk to a computer on the same Wi-Fi without encryption. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>
